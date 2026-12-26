@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://kero0o0o.github.io/sitemap.xml
