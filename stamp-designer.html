@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stamp designer, sample build</title>
+<meta name="description" content="Design a stamp, see a live print, and send the design for a quote by WhatsApp or email.">
+<meta name="robots" content="noindex">
+<style>
+@font-face{font-family:Archivo;src:url(https://cdn.jsdelivr.net/npm/@fontsource-variable/archivo/files/archivo-latin-standard-normal.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+@font-face{font-family:"Source Serif";src:url(https://cdn.jsdelivr.net/npm/@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-normal.woff2) format("woff2");font-weight:200 900;font-display:swap}
+@font-face{font-family:"Courier Prime";src:url(https://cdn.jsdelivr.net/npm/@fontsource/courier-prime/files/courier-prime-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{--sky:#D9E6F2;--line:#A9C0D6;--sheet:#fff;--text:#1A1636;--soft:#56537A;--violet:#4B2FA6;--deep:#2C1A6B;--gold:#F4B81C;--r:10px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--sky);color:var(--text);font:400 16px/1.5 Archivo,system-ui,sans-serif}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{width:min(1200px,100% - 40px);margin-inline:auto}
+.sample{background:var(--deep);color:#fff;font-size:14px;padding:8px 0}
+.sample .wrap{display:flex;gap:6px 24px;flex-wrap:wrap;justify-content:space-between}
+header{padding:20px 0 0}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{font-weight:800;font-stretch:112%;font-size:20px;text-decoration:none;color:inherit}
+nav{display:flex;gap:22px} nav a{color:inherit;text-underline-offset:4px;text-decoration-thickness:1px}
+h1,h2{font-stretch:118%;font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.3vw,54px);padding:28px 0 24px}
+h2{font-size:clamp(26px,3vw,40px)}
+.bench{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);background:#EEF4FA;border-radius:18px;align-items:start}
+.stage{position:sticky;top:16px;border-radius:18px 0 0 18px;background:#EEF4FA;height:min(620px,calc(100vh - 32px));min-height:500px;display:flex;flex-direction:column;overflow:hidden}
+.rosette{position:absolute;inset:0;width:100%;height:100%}
+.paper{position:relative;flex:1;display:grid;place-items:center;padding:150px 24px 20px}
+.print{position:relative;display:block}
+.print canvas{display:block;width:100%;height:auto;transform:rotate(var(--tilt,-1.5deg));transition:opacity .12s}
+.stage.pressing .print canvas{opacity:0}
+.dim{position:absolute;color:var(--soft);font-size:13px;font-variant-numeric:tabular-nums}
+.dim.w{left:0;right:0;top:calc(100% + 16px);text-align:center;border-top:1px solid var(--line);padding-top:4px}
+.dim.h{left:calc(100% + 16px);top:0;bottom:0;border-left:1px solid var(--line);padding-left:7px;display:flex;align-items:center;white-space:nowrap}
+.tool{position:absolute;left:50%;top:0;width:190px;height:230px;transform:translate(-50%,-92px);pointer-events:none;transition:transform .26s cubic-bezier(.5,0,.8,.5)}
+.tool svg{width:100%;height:100%;display:block}
+.stage.pressing .tool{transform:translate(-50%,var(--drop,150px))}
+.stagebar{position:relative;display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:16px 22px 20px}
+.btn{border:0;border-radius:var(--r);padding:12px 20px;font-weight:700;cursor:pointer;background:var(--violet);color:#fff;text-decoration:none;display:inline-block}
+.btn:hover{background:var(--deep)} .btn.quiet{background:none;color:var(--violet);box-shadow:inset 0 0 0 2px var(--violet)} .btn.quiet:hover{background:#EEEAFB}
+.panel{background:var(--sheet);border-radius:0 18px 18px 0;padding:26px 28px 30px;display:grid;gap:22px;align-content:start}
+fieldset{border:0;margin:0;padding:0;min-width:0} legend,.lab{font-weight:700;padding:0;margin-bottom:8px;display:block}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg label{position:relative;cursor:pointer} .seg input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.seg span{display:flex;align-items:center;gap:8px;padding:9px 13px;border-radius:var(--r);box-shadow:inset 0 0 0 1.5px var(--line);min-height:44px}
+.seg input:checked+span{background:var(--deep);color:#fff;box-shadow:none} .seg input:focus-visible+span{outline:3px solid var(--gold);outline-offset:2px}
+.sw{width:18px;height:18px;border-radius:50%;box-shadow:0 0 0 2px #fff}
+.ic{display:inline-block;border:2px solid currentColor}
+.lines{display:grid;gap:8px} .lines label{display:grid;grid-template-columns:112px 1fr;align-items:center;gap:10px;font-size:15px}
+input[type=text],input[type=tel],input[type=email],input[type=number],textarea{width:100%;border:1.5px solid var(--line);border-radius:var(--r);background:#fff;padding:10px 12px;min-height:44px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.file{position:relative;display:block;border:1.5px dashed var(--line);border-radius:var(--r);padding:12px;min-height:104px;font-size:15px;color:var(--soft)}
+.file input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%} .file:focus-within{outline:3px solid var(--gold)} .file b{color:var(--text);display:block}
+#pad{display:block;width:100%;height:104px;border:1.5px dashed var(--line);border-radius:var(--r);touch-action:none;cursor:crosshair;background:linear-gradient(transparent 74px,var(--line) 74px 75px,transparent 75px)}
+.link{background:none;border:0;padding:6px 0;color:var(--violet);text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-size:14px}
+section{padding:76px 0 0}
+.kinds{display:grid;grid-template-columns:repeat(3,1fr);margin-top:26px;border-top:2px solid var(--text)}
+.kind{padding:24px 26px 8px 0} .kind+.kind{padding-left:26px;border-left:1px solid var(--line)}
+.kind svg{height:150px;width:auto;display:block;margin-bottom:12px} .kind h3{margin:0 0 4px;font-size:22px;font-weight:800;font-stretch:108%} .kind p{margin:0 0 12px;color:var(--soft);max-width:34ch}
+.kind ul{list-style:none;margin:0;padding:0} .kind button{width:100%;display:flex;justify-content:space-between;gap:12px;background:none;border:0;border-top:1px solid var(--line);padding:11px 0;cursor:pointer;text-align:left;font-variant-numeric:tabular-nums} .kind button b{color:var(--violet)} .kind button:hover b{text-decoration:underline}
+.quote{display:grid;grid-template-columns:1fr 1.15fr;gap:44px;align-items:start;margin-top:26px}
+.slip{background:#fff;border-radius:18px;padding:24px} .slip canvas{display:block;max-width:100%;height:120px;object-fit:contain;margin:0 auto 18px}
+.slip dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 18px} .slip dt{color:var(--soft)} .slip dd{margin:0;overflow-wrap:anywhere}
+form{display:grid;gap:14px} form .lab{margin-bottom:4px} .send{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px} .hint{color:var(--soft);font-size:15px;margin:0;max-width:60ch} .err{color:#B0122C;font-weight:700;margin:0} .err:empty{display:none}
+footer{margin-top:80px;background:var(--deep);color:#fff;padding:34px 0} footer .wrap{display:flex;flex-wrap:wrap;gap:10px 40px;justify-content:space-between} footer p{margin:0}
+@media(max-width:900px){
+ .bench{grid-template-columns:minmax(0,1fr)} .stage{height:auto;min-height:0;top:0;z-index:2;border-radius:18px 18px 0 0;box-shadow:0 8px 16px -10px #1a163655}
+ .paper{padding:62px 60px 34px 28px} .tool{width:110px;height:133px;transform:translate(-50%,-76px)} .stagebar{padding:8px 16px 12px} .stagebar .btn{padding:10px 14px;font-size:15px}
+ h1{padding:24px 0 20px} .panel{border-radius:0 0 18px 18px;padding:22px 18px 26px} .kinds,.quote{grid-template-columns:minmax(0,1fr)} .kind,.kind+.kind{padding:20px 0;border-left:0} .kind+.kind{border-top:2px solid var(--text)} section{padding-top:56px} nav a:first-child{display:none}
+}
+@media(max-width:480px){.two{grid-template-columns:1fr} .lines label{grid-template-columns:96px 1fr} .wrap{width:min(1200px,100% - 28px)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto} .tool,.print canvas{transition:none}}
+</style>
+</head>
+<body>
+<div class="sample"><div class="wrap"><span>Sample build with placeholder business details</span><span>Built by Kero</span></div></div>
+<header><div class="wrap"><a class="brand" href="#top" data-b="name"></a><nav><a href="#stamps">Stamps and sizes</a><a href="#quote">Get a quote</a></nav></div></header>
+<main id="top">
+<div class="wrap">
+<h1>Design your stamp and see it print</h1>
+<div class="bench">
+ <div class="stage" id="stage">
+  <svg class="rosette" id="rosette" viewBox="-300 -300 600 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+  <div class="paper"><div class="print" id="print"><canvas id="view" role="img" aria-label="Live preview of your stamp"></canvas><div class="dim w" id="dw"></div><div class="dim h" id="dh"></div></div></div>
+  <div class="tool" id="tool" aria-hidden="true"></div>
+  <div class="stagebar"><button class="btn" id="press" type="button">Press the stamp</button><button class="btn quiet" id="save" type="button">Download design</button></div>
+ </div>
+ <div class="panel">
+  <fieldset><legend>Stamp type</legend><div class="seg" id="types"></div></fieldset>
+  <fieldset><legend>Size</legend><div class="seg" id="sizes"></div></fieldset>
+  <fieldset><legend>Ink colour</legend><div class="seg" id="inks"></div></fieldset>
+  <fieldset><legend>Text</legend><div class="lines" id="lines"></div></fieldset>
+  <div class="two">
+   <fieldset><legend>Lettering</legend><div class="seg" id="fonts"></div></fieldset>
+   <fieldset><legend>Border</legend><div class="seg" id="borders"></div></fieldset>
+  </div>
+  <div class="two">
+   <div><span class="lab">Logo</span><label class="file"><b id="logoName">Choose an image</b>PNG or JPG. It is turned into one ink colour.<input type="file" id="logo" accept="image/*"></label><button class="link" id="logoX" type="button" hidden>Remove logo</button></div>
+   <div><span class="lab" id="padL">Signature</span><canvas id="pad" aria-labelledby="padL"></canvas><button class="link" id="padX" type="button">Clear signature</button> <label class="link" style="display:inline-block;margin-left:10px">Upload a photo of it<input type="file" id="sig" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0"></label></div>
+  </div>
+ </div>
+</div>
+</div>
+<section id="stamps"><div class="wrap"><h2>Stamps and sizes</h2><div class="kinds" id="kinds"></div></div></section>
+<section id="quote"><div class="wrap"><h2>Send this design for a quote</h2><div class="quote">
+ <div class="slip"><canvas id="mini" aria-hidden="true"></canvas><dl id="sum"></dl></div>
+ <form id="form" novalidate>
+  <div class="two"><label><span class="lab">Your name</span><input type="text" id="fn" autocomplete="name"></label><label><span class="lab">Quantity</span><input type="number" id="fq" min="1" max="9999" value="1"></label></div>
+  <label><span class="lab">Phone or email</span><input type="text" id="fc" autocomplete="tel"></label>
+  <label><span class="lab">Notes (optional)</span><textarea id="fo" rows="3"></textarea></label>
+  <p class="err" id="err" role="alert"></p>
+  <div class="send"><button class="btn" type="submit" data-to="wa">Send on WhatsApp</button><button class="btn quiet" type="submit" data-to="mail">Send by email</button></div>
+  <p class="hint">Your message includes every choice and a link that reopens this design. <span id="attach"></span> <span data-b="reply"></span></p>
+ </form></div></div></section>
+</main>
+<footer><div class="wrap"><p><b data-b="name"></b><br><span data-b="line"></span></p><p data-b="address"></p><p data-b="hours"></p></div></footer>
+<script src="stamp-catalog.js"></script>
+<script>
+(() => {
+const C = window.CATALOG, $ = id => document.getElementById(id), B = C.business;
+document.querySelectorAll('[data-b]').forEach(e => e.textContent = B[e.dataset.b] || '');
+const FONTS = [['Sans', 'Archivo', 800, 'condensed'], ['Serif', 'Source Serif', 700, 'normal'], ['Typewriter', 'Courier Prime', 700, 'normal']];
+const BORDERS = ['Single', 'Double', 'None'];
+const LABEL = { rect: ['Line 1', 'Line 2', 'Line 3', 'Line 4'], round: ['Around the top', 'Centre 1', 'Centre 2', 'Around the bottom'] };
+const START = { rect: ['YOUR COMPANY LTD', '24 Market Road, Second Floor', 'Phone 000 000 0000', ''], round: ['YOUR COMPANY LTD', 'APPROVED', '', 'YOUR CITY'] };
+const D = { p: 2, s: 1, i: 0, f: 0, b: 0, t: { rect: [...START.rect], round: [...START.round] }, logo: null, sig: null };
+const prod = () => C.products[D.p], size = () => prod().sizes[D.s], hgt = z => z.shape === 'round' ? z.w : z.h;
+const dim = z => z.shape === 'round' ? z.w + ' mm round' : z.w + ' × ' + z.h + ' mm';
+
+/* a shared link reopens the design; anything odd in it is ignored */
+const pack = () => btoa(unescape(encodeURIComponent(JSON.stringify([D.p, D.s, D.i, D.f, D.b, D.t[size().shape]])))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+(() => { const m = location.hash.match(/^#d=([\w-]+)$/); if (!m) return;
+  try { const a = JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g, '+').replace(/_/g, '/'))))), ok = (n, l) => Number.isInteger(n) && n >= 0 && n < l;
+    if (!ok(a[0], C.products.length) || !ok(a[1], C.products[a[0]].sizes.length)) return;
+    D.p = a[0]; D.s = a[1]; if (ok(a[2], C.inks.length)) D.i = a[2]; if (ok(a[3], 3)) D.f = a[3]; if (ok(a[4], 3)) D.b = a[4];
+    if (Array.isArray(a[5])) D.t[size().shape] = [0, 1, 2, 3].map(i => String(a[5][i] || '').slice(0, 48)); } catch (e) {} })();
+
+/* ---- drawing the print ---- */
+const font = px => { const f = FONTS[D.f]; return f[2] + ' ' + px + 'px "' + f[1] + '", sans-serif'; };
+const setFont = (g, px) => { if ('fontStretch' in g) g.fontStretch = FONTS[D.f][3]; g.font = font(px); };
+const fit = (g, s, max, px) => { setFont(g, px); const w = g.measureText(s).width; return w > max ? px * max / w : px; };
+const parts = s => window.Intl && Intl.Segmenter ? [...new Intl.Segmenter().segment(s)].map(x => x.segment) : [...s];
+function arc(g, s, r, px, bottom) {
+  const ch = parts(s); let gap = px * .08, W; const full = Math.PI * (bottom ? .8 : 1.15) * r;
+  for (let n = 0; n < 6; n++) { setFont(g, px); W = ch.reduce((a, c) => a + g.measureText(c).width + gap, -gap); if (W <= full) break; px *= full / W * .985; gap = px * .08; }
+  const dir = bottom ? -1 : 1; let a = (bottom ? Math.PI / 2 : -Math.PI / 2) - dir * W / 2 / r; g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (const c of ch) { const w = g.measureText(c).width, m = a + dir * w / 2 / r; g.save(); g.translate(Math.cos(m) * r, Math.sin(m) * r); g.rotate(m + dir * Math.PI / 2); g.fillText(c, 0, 0); g.restore(); a += dir * (w + gap) / r; }
+}
+const image = (g, im, x, y, w, h) => { const k = Math.min(w / im.width, h / im.height); g.drawImage(im, x + (w - im.width * k) / 2, y + (h - im.height * k) / 2, im.width * k, im.height * k); };
+function stack(g, L, x, y, w, h, big) {
+  L = L.filter(s => s.trim()); if (!L.length) return; const k = L.map((_, i) => i || !big ? 1 : 1.55), tot = k.reduce((a, b) => a + b, 0) * 1.16, base = h / tot;
+  const px = L.map((s, i) => fit(g, s, w, base * k[i])), H = px.reduce((a, b) => a + b * 1.16, 0); let c = y + (h - H) / 2; g.textAlign = 'center'; g.textBaseline = 'middle';
+  L.forEach((s, i) => { setFont(g, px[i]); c += px[i] * .58; g.fillText(s, x + w / 2, c + px[i] * .04); c += px[i] * .58; });
+}
+let grain; const noise = () => { if (grain) return grain; grain = document.createElement('canvas'); grain.width = grain.height = 512; const g = grain.getContext('2d'); let s = 7; const r = () => (s = s * 16807 % 2147483647) / 2147483647;
+  for (let i = 0; i < 2600; i++) { g.fillStyle = 'rgba(0,0,0,' + (r() * .55).toFixed(2) + ')'; g.beginPath(); g.arc(r() * 512, r() * 512, r() * r() * 2.1, 0, 7); g.fill(); } return grain; };
+function draw(cv, mm, real) {
+  const z = size(), h = hgt(z), g = cv.getContext('2d'), T = D.t[z.shape]; cv.width = Math.round(z.w * mm); cv.height = Math.round(h * mm); g.scale(mm, mm);
+  g.fillStyle = g.strokeStyle = '#000'; const edge = D.b === 2 ? 0 : D.b ? 1.9 : 1;
+  if (z.shape === 'rect') {
+    const box = (o, l) => { g.lineWidth = l; g.beginPath(); g.roundRect ? g.roundRect(o, o, z.w - 2 * o, h - 2 * o, Math.max(.4, 1.6 - o)) : g.rect(o, o, z.w - 2 * o, h - 2 * o); g.stroke(); };
+    if (D.b < 2) box(.35, .55); if (D.b === 1) box(1.35, .25);
+    const p = edge + h * .07; let x = p + .4, w = z.w - 2 * x, H = h - 2 * p;
+    if (D.logo) { const s = Math.min(H, w * .3); image(g, D.logo, x, p, s, H); x += s + h * .08; w -= s + h * .08; }
+    const any = T.some(s => s.trim()); if (D.sig) { const s = any ? H * .4 : H; image(g, D.sig, x, p + H - s, w, s); H -= s; }
+    stack(g, T, x, p, w, H, true);
+  } else {
+    const R = z.w / 2; g.translate(R, R); const ring = (r, l) => { g.lineWidth = l; g.beginPath(); g.arc(0, 0, r, 0, 7); g.stroke(); };
+    if (D.b < 2) ring(R - .4, .6); if (D.b === 1) ring(R - 1.4, .25);
+    const px = z.w * .115, r = R - edge - px * .72, inner = r - px * .8; if (T[0].trim()) arc(g, T[0], r, px); if (T[3].trim()) arc(g, T[3], r, px, true); if (D.b < 2) ring(inner, .3);
+    const mid = [T[1], T[2]], any = mid.some(s => s.trim()), W = inner * 1.62, Hh = inner * 1.16; let y = -Hh / 2, H = Hh;
+    if (D.logo) { const s = any || D.sig ? Hh * .5 : Hh; image(g, D.logo, -W / 2, y - (any ? inner * .12 : 0), W, s); y += s * .92; H -= s; }
+    if (D.sig) { const s = any ? H * .55 : H; image(g, D.sig, -W / 2, y + H - s, W, s); H -= s; }
+    const n = mid.filter(s => s.trim()).length; if (n) { const cap = Math.min(H, inner * .42 * n); stack(g, mid, -W / 2, y + (H - cap) / 2, W, cap, false); }
+  }
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = C.inks[D.i].hex; g.fillRect(0, 0, cv.width, cv.height);
+  if (real) { g.globalCompositeOperation = 'destination-out'; const q = noise(); for (let a = 0; a < cv.width; a += 512) for (let b = 0; b < cv.height; b += 512) g.drawImage(q, a, b); }
+  g.globalCompositeOperation = 'source-over';
+}
+
+/* a picture becomes a mask: dark parts print, light parts do not */
+const mask = file => new Promise((ok, no) => { const u = URL.createObjectURL(file), im = new Image(); im.onerror = () => { URL.revokeObjectURL(u); no(); };
+  im.onload = () => { const k = Math.min(1, 700 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.max(1, im.width * k); c.height = Math.max(1, im.height * k); const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+    const d = g.getImageData(0, 0, c.width, c.height), a = d.data; let x0 = c.width, y0 = c.height, x1 = 0, y1 = 0; const lum = new Float32Array(a.length / 4); let lo = 255, hi = 0;
+    for (let i = 0; i < lum.length; i++) { const v = a[i * 4 + 3] / 255, l = (a[i * 4] * .3 + a[i * 4 + 1] * .59 + a[i * 4 + 2] * .11) * v + 255 * (1 - v); lum[i] = l; if (l < lo) lo = l; if (l > hi) hi = l; }
+    const cut = (lo + hi) / 2 + (hi - lo) * .12; for (let i = 0; i < lum.length; i++) { const v = Math.max(0, Math.min(1, (cut - lum[i]) / ((hi - lo) * .12 + 1) + .5)); a[i * 4] = a[i * 4 + 1] = a[i * 4 + 2] = 0; a[i * 4 + 3] = v * 255; if (v > .4) { const x = i % c.width, y = i / c.width | 0; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } }
+    if (x1 <= x0 || y1 <= y0) return no(); g.putImageData(d, 0, 0); const o = document.createElement('canvas'); o.width = x1 - x0 + 1; o.height = y1 - y0 + 1; o.getContext('2d').drawImage(c, -x0, -y0); ok(o); }; im.src = u; });
+
+/* ---- stamp bodies, drawn ---- */
+const BODY = {
+  rubber: '<path d="M74 20a21 21 0 0 1 42 0c0 16-9 22-9 40 0 24 25 40 25 70H58c0-30 25-46 25-70 0-18-9-24-9-40z" fill="#F4B81C"/><path d="M104 8c8 5 9 16 5 25-4 8-6 15-5 27" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".55"/><rect x="36" y="130" width="118" height="44" rx="7" fill="#D99A0B"/><rect x="42" y="174" width="106" height="16" fill="#3A3558"/><rect x="46" y="190" width="98" height="8" fill="INK"/>',
+  preinked: '<rect x="66" y="10" width="58" height="76" rx="20" fill="#2C1A6B"/><rect x="78" y="22" width="8" height="46" rx="4" fill="#fff" opacity=".35"/><path d="M52 84h86l14 34H38z" fill="#4B2FA6"/><rect x="34" y="118" width="122" height="62" rx="9" fill="#2C1A6B"/><rect x="48" y="132" width="94" height="30" rx="4" fill="#fff"/><path d="M58 143h74M66 153h58" stroke="INK" stroke-width="4"/><rect x="44" y="180" width="102" height="18" fill="INK"/>',
+  selfinking: '<rect x="42" y="8" width="106" height="66" rx="14" fill="#1A1636"/><rect x="54" y="20" width="82" height="30" rx="5" fill="#fff"/><path d="M62 31h66M70 41h50" stroke="INK" stroke-width="4"/><path d="M50 74h14v104H50zM126 74h14v104h-14z" fill="#56537A"/><rect x="72" y="74" width="46" height="70" fill="#8E8BB0"/><rect x="66" y="128" width="58" height="36" rx="5" fill="#1A1636"/><rect x="70" y="164" width="50" height="8" fill="INK"/><path d="M34 178h122v14a6 6 0 0 1-6 6H40a6 6 0 0 1-6-6z" fill="#1A1636"/>' };
+const body = (k, ink) => '<svg viewBox="0 0 190 200">' + (BODY[k] || BODY.rubber).replace(/INK/g, ink) + '</svg>';
+$('rosette').innerHTML = [0, 1, 2, 3, 4, 5, 6, 7].map(j => { let p = ''; for (let i = 0; i <= 360; i++) { const a = i * Math.PI / 180, r = 190 + 26 * j + 34 * Math.sin(a * 12 + j * .8); p += (i ? 'L' : 'M') + (r * Math.cos(a)).toFixed(1) + ' ' + (r * Math.sin(a)).toFixed(1); } return '<path d="' + p + 'Z" fill="none" stroke="#C3D5E6" stroke-width="1"/>'; }).join('');
+
+/* ---- controls ---- */
+const seg = (box, name, list, cur, set) => { $(box).innerHTML = list.map((h, i) => '<label><input type="radio" name="' + name + '" value="' + i + '"' + (i === cur ? ' checked' : '') + '><span>' + h + '</span></label>').join(''); $(box).onchange = e => { set(+e.target.value); }; };
+const shapeIcon = z => '<i class="ic" style="' + (z.shape === 'round' ? 'width:16px;height:16px;border-radius:50%' : 'width:22px;height:' + Math.max(8, Math.round(22 * z.h / z.w)) + 'px;border-radius:2px') + '"></i>' + dim(z);
+const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function controls() {
+  seg('types', 'ty', C.products.map(p => esc(p.name)), D.p, v => { const old = size().shape; D.p = v; D.s = Math.max(0, prod().sizes.findIndex(z => z.shape === old)); controls(); refresh(); $('types').querySelectorAll('input')[v].focus(); });
+  seg('sizes', 'sz', prod().sizes.map(shapeIcon), D.s, v => { D.s = v; lines(); refresh(); });
+  seg('inks', 'in', C.inks.map(k => '<i class="sw" style="background:' + k.hex + '"></i>' + esc(k.name)), D.i, v => { D.i = v; refresh(); });
+  seg('fonts', 'fo', FONTS.map(f => f[0]), D.f, v => { D.f = v; refresh(); });
+  seg('borders', 'bo', BORDERS, D.b, v => { D.b = v; refresh(); }); lines();
+}
+function lines() { const k = size().shape; $('lines').innerHTML = LABEL[k].map((l, i) => '<label><span>' + l + '</span><input type="text" maxlength="48" data-i="' + i + '" value="' + esc(D.t[k][i]) + '"></label>').join(''); }
+$('lines').oninput = e => { D.t[size().shape][+e.target.dataset.i] = e.target.value; refresh(); };
+$('kinds').innerHTML = C.products.map((p, a) => '<div class="kind">' + body(p.body, C.inks[0].hex) + '<h3>' + esc(p.name) + '</h3><p>' + esc(p.about) + '</p><ul>' + p.sizes.map((z, b) => '<li><button type="button" data-p="' + a + '" data-s="' + b + '"><span>' + dim(z) + '</span><b>Design this size</b></button></li>').join('') + '</ul></div>').join('');
+$('kinds').onclick = e => { const b = e.target.closest('button'); if (!b) return; D.p = +b.dataset.p; D.s = +b.dataset.s; controls(); refresh(); $('stage').scrollIntoView({ block: 'center' }); press(); };
+
+/* ---- refresh ---- */
+function summary() { const z = size(), T = D.t[z.shape]; return [['Stamp', prod().name], ['Size', dim(z)], ['Ink', C.inks[D.i].name], ['Text', T.filter(s => s.trim()).join(' / ') || 'None'], ['Lettering', FONTS[D.f][0]], ['Border', BORDERS[D.b]], ['Logo', D.logo ? 'Yes' : 'No'], ['Signature', D.sig ? 'Yes' : 'No']]; }
+function refresh() {
+  const z = size(), small = innerWidth <= 900, maxW = Math.min($('stage').clientWidth - (small ? 120 : 190), 480), maxH = small ? 150 : 250, k = Math.min(maxW / z.w, maxH / hgt(z)), dpr = Math.min(3, devicePixelRatio || 1);
+  draw($('view'), k * dpr, true); $('print').style.width = z.w * k + 'px'; $('dw').textContent = (z.shape === 'round' ? z.w + ' mm across' : z.w + ' mm'); $('dh').textContent = z.shape === 'round' ? '' : z.h + ' mm'; $('dh').style.display = z.shape === 'round' ? 'none' : '';
+  $('tool').innerHTML = body(prod().body, C.inks[D.i].hex); draw($('mini'), 12, false); $('sum').innerHTML = summary().map(r => '<dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd>').join('');
+  $('attach').textContent = D.logo || D.sig ? 'Your logo and signature stay on your device, so download the design and attach it in the chat.' : '';
+}
+let busy = 0; function press() { if (busy) return; busy = 1; const s = $('stage'), c = $('view').getBoundingClientRect(), t = $('tool'), o = s.getBoundingClientRect(); s.style.setProperty('--drop', (c.top + c.height / 2 - o.top - t.offsetHeight + 8) + 'px'); s.classList.add('pressing'); $('view').style.setProperty('--tilt', (Math.random() * 5 - 2.5).toFixed(1) + 'deg'); setTimeout(() => { s.classList.remove('pressing'); setTimeout(() => busy = 0, 280); }, 420); }
+$('press').onclick = press;
+$('save').onclick = () => { const c = document.createElement('canvas'); draw(c, 24, false); const o = document.createElement('canvas'), m = 60; o.width = c.width + 2 * m; o.height = c.height + 2 * m; const g = o.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, o.width, o.height); g.drawImage(c, m, m); const a = document.createElement('a'); a.download = 'stamp-design.png'; a.href = o.toDataURL('image/png'); a.click(); };
+$('logo').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { D.logo = await mask(f); $('logoName').textContent = f.name; $('logoX').hidden = false; } catch (x) { $('logoName').textContent = 'That image could not be read. Try a PNG or JPG.'; } e.target.value = ''; refresh(); };
+$('logoX').onclick = () => { D.logo = null; $('logoX').hidden = true; $('logoName').textContent = 'Choose an image'; refresh(); };
+
+/* ---- signature pad ---- */
+const pad = $('pad'), pg = pad.getContext('2d'); let pts = [], strokes = [], on = false;
+const sizePad = () => { const r = pad.getBoundingClientRect(), k = devicePixelRatio || 1; pad.width = r.width * k; pad.height = r.height * k; pg.scale(k, k); ink(pg); };
+const ink = (g, w = 2.6) => { g.lineWidth = w; g.lineCap = g.lineJoin = 'round'; g.strokeStyle = '#1A1636'; for (const s of strokes) { g.beginPath(); s.forEach((p, i) => { if (!i) g.moveTo(p[0], p[1]); else { const q = s[i - 1]; g.quadraticCurveTo(q[0], q[1], (q[0] + p[0]) / 2, (q[1] + p[1]) / 2); } }); g.stroke(); } };
+const at = e => { const r = pad.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+const useSig = () => { const a = strokes.flat(); if (a.length < 4) { D.sig = null; return refresh(); } const x = a.map(p => p[0]), y = a.map(p => p[1]), x0 = Math.min(...x) - 3, y0 = Math.min(...y) - 3, c = document.createElement('canvas'), k = 5; c.width = (Math.max(...x) - x0 + 3) * k; c.height = (Math.max(...y) - y0 + 3) * k; const g = c.getContext('2d'); g.scale(k, k); g.translate(-x0, -y0); ink(g); D.sig = c; refresh(); };
+pad.onpointerdown = e => { on = true; pad.setPointerCapture(e.pointerId); pts = [at(e)]; strokes.push(pts); };
+pad.onpointermove = e => { if (!on) return; pts.push(at(e)); pg.clearRect(0, 0, pad.width, pad.height); ink(pg); };
+pad.onpointerup = pad.onpointercancel = () => { if (on) { on = false; useSig(); } };
+$('padX').onclick = () => { strokes = []; D.sig = null; pg.clearRect(0, 0, pad.width, pad.height); refresh(); };
+$('sig').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { strokes = []; pg.clearRect(0, 0, pad.width, pad.height); D.sig = await mask(f); image(pg, D.sig, 8, 8, pad.clientWidth - 16, 88); } catch (x) {} e.target.value = ''; refresh(); };
+
+/* ---- quote ---- */
+$('form').onsubmit = e => { e.preventDefault(); const n = $('fn').value.trim(), c = $('fc').value.trim(), q = Math.floor(+$('fq').value); let m = ''; if (!n) m = 'Add your name so we know who to quote.'; else if (c.length < 5) m = 'Add a phone number or email so we can reply.'; else if (!(q >= 1)) m = 'Quantity needs to be 1 or more.'; $('err').textContent = m; if (m) return;
+  const url = location.href.split('#')[0] + '#d=' + pack(), txt = ['Stamp quote request', '', ...summary().map(r => r[0] + ': ' + r[1]), 'Quantity: ' + q, '', 'Name: ' + n, 'Contact: ' + c, ...($('fo').value.trim() ? ['Notes: ' + $('fo').value.trim()] : []), '', 'Open the design: ' + url].join('\n');
+  const mail = e.submitter && e.submitter.dataset.to === 'mail'; window.lastQuote = txt; const to = mail ? 'mailto:' + B.email + '?subject=' + encodeURIComponent('Stamp quote request') + '&body=' + encodeURIComponent(txt) : 'https://wa.me/' + B.whatsapp + '?text=' + encodeURIComponent(txt);
+  if (mail) location.href = to; else window.open(to, '_blank', 'noopener'); };
+controls(); refresh(); sizePad(); let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { refresh(); sizePad(); }, 120); });
+if (document.fonts) Promise.all([document.fonts.load('800 20px Archivo'), document.fonts.load('700 20px "Source Serif"'), document.fonts.load('700 20px "Courier Prime"')]).then(refresh, refresh);
+})();
+</script>
+</body>
+</html>
